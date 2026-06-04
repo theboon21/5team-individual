@@ -417,6 +417,59 @@
       stroke-linejoin: round;
     }
 
+
+    .slide-jump {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .slide-menu {
+      position: absolute;
+      top: calc(100% + 0.55rem);
+      right: 0;
+      z-index: 12;
+      display: grid;
+      grid-template-columns: repeat(5, 2.45rem);
+      gap: 0.38rem;
+      padding: 0.65rem;
+      border: 1px solid rgba(21, 21, 21, 0.18);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 18px 48px rgba(21, 21, 21, 0.18);
+      backdrop-filter: blur(10px);
+    }
+
+    .slide-menu[hidden] {
+      display: none;
+    }
+
+    .slide-menu-button {
+      display: grid;
+      place-items: center;
+      width: 2.45rem;
+      height: 2.45rem;
+      border: 1px solid rgba(21, 21, 21, 0.14);
+      border-radius: 8px;
+      background: rgba(247, 247, 241, 0.86);
+      color: #151515;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 850;
+    }
+
+    .slide-menu-button:hover,
+    .slide-menu-button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .slide-menu-button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
     .counter {
       min-width: 4.8rem;
       border: 1px solid rgba(21, 21, 21, 0.18);
@@ -665,6 +718,20 @@
         min-width: 4.2rem;
         padding: 0.68rem 0.55rem;
       }
+
+      .slide-menu {
+        right: 0;
+        grid-template-columns: repeat(5, 2.25rem);
+        gap: 0.32rem;
+        padding: 0.55rem;
+      }
+
+      .slide-menu-button {
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: 0.84rem;
+      }
+
 
       .source {
         display: none;
@@ -1051,6 +1118,12 @@
     </section>
 
     <nav class="controls" aria-label="슬라이드 조작">
+      <div class="slide-jump">
+        <button class="icon-button" type="button" id="menuBtn" title="슬라이드 바로가기" aria-label="슬라이드 바로가기" aria-haspopup="true" aria-expanded="false" aria-controls="slideJumpMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+        </button>
+        <div class="slide-menu" id="slideJumpMenu" role="menu" aria-label="슬라이드 번호 목록" hidden></div>
+      </div>
       <button class="icon-button" type="button" id="prevBtn" title="이전 슬라이드" aria-label="이전 슬라이드">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>
       </button>
@@ -1074,12 +1147,40 @@
       const prevBtn = document.getElementById("prevBtn");
       const nextBtn = document.getElementById("nextBtn");
       const fullBtn = document.getElementById("fullBtn");
+      const menuBtn = document.getElementById("menuBtn");
+      const slideJumpMenu = document.getElementById("slideJumpMenu");
       let current = 0;
       let touchStartX = 0;
 
       const requested = Number.parseInt(window.location.hash.replace("#", ""), 10);
       if (Number.isInteger(requested) && requested >= 1 && requested <= slides.length) {
         current = requested - 1;
+      }
+
+      slides.forEach((_, slideIndex) => {
+        const jumpButton = document.createElement("button");
+        jumpButton.type = "button";
+        jumpButton.className = "slide-menu-button";
+        jumpButton.textContent = `${slideIndex + 1}`;
+        jumpButton.setAttribute("role", "menuitem");
+        jumpButton.setAttribute("aria-label", `${slideIndex + 1}번째 슬라이드로 이동`);
+        jumpButton.addEventListener("click", (event) => {
+          event.stopPropagation();
+          show(slideIndex);
+          closeMenu();
+        });
+        slideJumpMenu.appendChild(jumpButton);
+      });
+
+      function closeMenu() {
+        slideJumpMenu.hidden = true;
+        menuBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function toggleMenu() {
+        const willOpen = slideJumpMenu.hidden;
+        slideJumpMenu.hidden = !willOpen;
+        menuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
       }
 
       function show(index) {
@@ -1090,6 +1191,10 @@
         });
         counter.textContent = `${current + 1} / ${slides.length}`;
         progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+        Array.from(slideJumpMenu.children).forEach((button, buttonIndex) => {
+          button.classList.toggle("active", buttonIndex === current);
+          button.setAttribute("aria-current", buttonIndex === current ? "true" : "false");
+        });
         const activeAccent = slides[current].dataset.accent || "green";
         document.documentElement.style.setProperty("--accent", getComputedStyle(slides[current]).getPropertyValue("--slide-accent").trim());
         window.history.replaceState(null, "", `#${current + 1}`);
@@ -1114,6 +1219,17 @@
         next();
       });
 
+      menuBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        toggleMenu();
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".slide-jump")) {
+          closeMenu();
+        }
+      });
+
       fullBtn.addEventListener("click", async (event) => {
         event.stopPropagation();
         if (!document.fullscreenElement) {
@@ -1124,6 +1240,18 @@
       });
 
       document.addEventListener("keydown", (event) => {
+        if (event.target.closest(".slide-jump")) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeMenu();
+            menuBtn.focus();
+          }
+          return;
+        }
+        if (event.key === "Escape") {
+          closeMenu();
+          return;
+        }
         if (["ArrowRight", "PageDown", " ", "Enter"].includes(event.key)) {
           event.preventDefault();
           next();
