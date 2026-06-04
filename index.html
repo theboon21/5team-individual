@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mission 6 - 바이브 코딩</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #151515;
+      --muted: #5f665f;
+      --paper: #f7f7f1;
+      --panel: rgba(255, 255, 255, 0.78);
+      --line: rgba(21, 21, 21, 0.14);
+      --accent: #2f6f4e;
+      --accent-2: #0f5f8f;
+      --accent-3: #d9952b;
+      --shadow: 0 20px 70px rgba(22, 28, 24, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #101312;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100svh;
+      background:
+        linear-gradient(90deg, rgba(47, 111, 78, 0.1), transparent 22%),
+        var(--paper);
+      overflow: hidden;
+    }
+
+    .deck::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(21, 21, 21, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(21, 21, 21, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 70%);
+    }
+
+    .slide {
+      --slide-accent: var(--accent);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: 3rem;
+      align-items: center;
+      padding: 5rem 6rem 4.2rem;
+      opacity: 0;
+      transform: translateX(26px);
+      pointer-events: none;
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .slide[data-accent="green"] { --slide-accent: #2f6f4e; }
+    .slide[data-accent="blue"] { --slide-accent: #0f5f8f; }
+    .slide[data-accent="amber"] { --slide-accent: #c97e22; }
+    .slide[data-accent="red"] { --slide-accent: #a9483c; }
+    .slide[data-accent="teal"] { --slide-accent: #1b7771; }
+    .slide[data-accent="ink"] { --slide-accent: #1e2428; }
+
+    .slide::after {
+      content: attr(data-kicker);
+      position: absolute;
+      top: 2rem;
+      left: 6rem;
+      color: var(--slide-accent);
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .content.wide {
+      grid-column: 1 / -1;
+      max-width: 1180px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 930px;
+      font-size: 4.2rem;
+      line-height: 1.08;
+      font-weight: 900;
+    }
+
+    h2 {
+      max-width: 880px;
+      font-size: 3.15rem;
+      line-height: 1.14;
+      font-weight: 880;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.35;
+      font-weight: 850;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin-top: 1.55rem;
+      color: #2d302e;
+      font-size: 1.42rem;
+      line-height: 1.55;
+      font-weight: 520;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+      color: var(--slide-accent);
+      font-size: 0.95rem;
+      font-weight: 850;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 2.4rem;
+      height: 0.18rem;
+      background: currentColor;
+    }
+
+    .wordmark {
+      display: inline-grid;
+      place-items: center;
+      width: 7rem;
+      height: 7rem;
+      margin-bottom: 2rem;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      font-size: 2.4rem;
+      font-weight: 950;
+    }
+
+    .accent {
+      color: var(--slide-accent);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 2.2rem;
+      color: #2f3734;
+      font-size: 1rem;
+      font-weight: 760;
+    }
+
+    .meta span {
+      border-top: 2px solid var(--slide-accent);
+      padding-top: 0.55rem;
+    }
+
+    .bullets,
+    .steps,
+    .grid-list {
+      display: grid;
+      gap: 0.95rem;
+      margin: 1.6rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .bullets li,
+    .steps li,
+    .grid-list li {
+      position: relative;
+      min-height: 4.7rem;
+      padding: 1.08rem 1.15rem 1.08rem 3.15rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 10px 24px rgba(21, 21, 21, 0.055);
+      font-size: 1.12rem;
+      line-height: 1.48;
+    }
+
+    .bullets li::before,
+    .grid-list li::before {
+      content: "";
+      position: absolute;
+      top: 1.45rem;
+      left: 1.15rem;
+      width: 0.82rem;
+      height: 0.82rem;
+      background: var(--slide-accent);
+      border-radius: 50%;
+    }
+
+    .steps {
+      counter-reset: step;
+    }
+
+    .steps li {
+      counter-increment: step;
+      padding-left: 4rem;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: var(--slide-accent);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .grid-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-list li {
+      min-height: 8rem;
+      padding-top: 1.15rem;
+    }
+
+    .grid-list strong,
+    .bullets strong,
+    .steps strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: #151515;
+      font-size: 1.02rem;
+      line-height: 1.35;
+    }
+
+    .quote {
+      max-width: 780px;
+      margin-top: 1.8rem;
+      padding-left: 1.35rem;
+      border-left: 5px solid var(--slide-accent);
+      color: #262b28;
+      font-size: 1.55rem;
+      line-height: 1.45;
+      font-weight: 730;
+    }
+
+    .note {
+      margin-top: 1.1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .visual {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      min-height: 430px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.58);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .visual::before {
+      content: "";
+      position: absolute;
+      inset: auto -20% -28% -20%;
+      height: 46%;
+      background: linear-gradient(90deg, rgba(21, 21, 21, 0.08), rgba(255, 255, 255, 0));
+      transform: rotate(-5deg);
+    }
+
+    .visual-svg {
+      position: relative;
+      z-index: 1;
+      width: min(88%, 560px);
+      height: auto;
+      color: var(--slide-accent);
+    }
+
+    .split-visual {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      width: min(90%, 580px);
+    }
+
+    .mini-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 1rem;
+      min-height: 11rem;
+    }
+
+    .mini-panel code {
+      display: block;
+      color: #29302c;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .source {
+      position: absolute;
+      right: 6rem;
+      bottom: 2.1rem;
+      z-index: 3;
+      max-width: 620px;
+      color: rgba(21, 21, 21, 0.58);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    .progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 8;
+      height: 0.42rem;
+      background: rgba(21, 21, 21, 0.12);
+    }
+
+    .progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--accent);
+      transition: width 240ms ease;
+    }
+
+    .controls {
+      position: absolute;
+      right: 1.4rem;
+      top: 1.25rem;
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 2.8rem;
+      height: 2.8rem;
+      border: 1px solid rgba(21, 21, 21, 0.18);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #111;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .icon-button:hover,
+    .icon-button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .icon-button svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .counter {
+      min-width: 4.8rem;
+      border: 1px solid rgba(21, 21, 21, 0.18);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 0.75rem 0.8rem;
+      color: #1a1d1b;
+      font-size: 0.9rem;
+      font-weight: 850;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-left: 1.5rem;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 0.4rem;
+      bottom: 0.4rem;
+      left: 0.42rem;
+      width: 2px;
+      background: rgba(21, 21, 21, 0.16);
+    }
+
+    .timeline-item {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 1rem 1.1rem;
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1.62rem;
+      top: 1.18rem;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      background: var(--slide-accent);
+      box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.9);
+    }
+
+    .timeline-item strong {
+      display: block;
+      color: #151515;
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .slide.compact .timeline {
+      gap: 0.62rem;
+      margin-top: 1.15rem;
+    }
+
+    .slide.compact .timeline-item {
+      padding: 0.72rem 0.9rem;
+      font-size: 0.96rem;
+      line-height: 1.34;
+    }
+
+    .slide.compact h2 {
+      font-size: 2.55rem;
+      line-height: 1.12;
+    }
+
+    .slide.compact-steps h2 {
+      max-width: 1120px;
+      font-size: 2.55rem;
+      line-height: 1.12;
+    }
+
+    .slide.compact-steps .eyebrow {
+      margin-bottom: 0.8rem;
+    }
+
+    .slide.compact-steps .steps {
+      gap: 0.55rem;
+      margin-top: 1rem;
+    }
+
+    .slide.compact-steps .steps li {
+      min-height: 3.6rem;
+      padding: 0.72rem 0.95rem 0.72rem 3.55rem;
+      font-size: 0.98rem;
+      line-height: 1.34;
+    }
+
+    .slide.compact-steps .steps li::before {
+      top: 0.72rem;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.8rem;
+    }
+
+    .column {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 1.3rem;
+      min-height: 20rem;
+    }
+
+    .column h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .column h3::before {
+      content: "";
+      width: 0.8rem;
+      height: 0.8rem;
+      border-radius: 50%;
+      background: var(--slide-accent);
+    }
+
+    .column p {
+      color: #3e4541;
+      font-size: 1.04rem;
+      line-height: 1.58;
+    }
+
+    .big-number {
+      color: var(--slide-accent);
+      font-size: 7rem;
+      line-height: 0.92;
+      font-weight: 950;
+    }
+
+    .references {
+      display: grid;
+      gap: 0.8rem;
+      margin-top: 1.5rem;
+      color: #303531;
+      font-size: 1.04rem;
+      line-height: 1.48;
+    }
+
+    .references a {
+      color: #0d4f7a;
+      font-weight: 750;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    @media (max-width: 1040px) {
+      .slide {
+        grid-template-columns: 1fr;
+        gap: 1.8rem;
+        padding: 4.4rem 2rem 3.4rem;
+      }
+
+      .slide::after {
+        left: 2rem;
+      }
+
+      h1 {
+        font-size: 3rem;
+      }
+
+      h2 {
+        font-size: 2.35rem;
+      }
+
+      .lead {
+        font-size: 1.16rem;
+      }
+
+      .visual {
+        min-height: 280px;
+      }
+
+      .source {
+        right: 2rem;
+        bottom: 1.25rem;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .slide {
+        padding: 4.7rem 1rem 3.5rem;
+      }
+
+      .slide::after {
+        left: 1rem;
+        font-size: 0.82rem;
+      }
+
+      h1 {
+        font-size: 2.35rem;
+      }
+
+      h2 {
+        font-size: 1.85rem;
+      }
+
+      .lead,
+      .quote {
+        font-size: 1rem;
+      }
+
+      .grid-list,
+      .comparison,
+      .split-visual {
+        grid-template-columns: 1fr;
+      }
+
+      .bullets li,
+      .steps li,
+      .grid-list li {
+        min-height: auto;
+        font-size: 0.98rem;
+      }
+
+      .visual {
+        display: none;
+      }
+
+      .controls {
+        right: 0.8rem;
+        top: 0.7rem;
+      }
+
+      .icon-button {
+        width: 2.55rem;
+        height: 2.55rem;
+      }
+
+      .counter {
+        min-width: 4.2rem;
+        padding: 0.68rem 0.55rem;
+      }
+
+      .source {
+        display: none;
+      }
+    }
+
+    @media print {
+      html,
+      body {
+        overflow: visible;
+        background: #fff;
+      }
+
+      .deck {
+        height: auto;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .slide {
+        position: relative;
+        min-height: 100vh;
+        opacity: 1;
+        transform: none;
+        page-break-after: always;
+        pointer-events: auto;
+      }
+
+      .controls,
+      .progress {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck" aria-live="polite">
+    <section class="slide active" data-accent="green" data-kicker="Mission 6 · AI와 비즈니스 애플리케이션">
+      <div class="content">
+        <div class="wordmark" aria-hidden="true">VC</div>
+        <h1>바이브 코딩: AI와 대화하며 만드는 소프트웨어</h1>
+        <p class="lead">한국어 위키백과의 “바이브 코딩” 내용을 바탕으로 개념, 활용, 위험, 배포와 협업 흐름을 15장 슬라이드로 정리했습니다.</p>
+        <div class="meta" aria-label="발표 정보">
+          <span>2026. 6. 4.</span>
+          <span>HTML 기반 발표자료</span>
+          <span>GitHub Pages 게시용</span>
+        </div>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420" role="img">
+          <rect x="52" y="55" width="348" height="250" rx="8" fill="#fff" stroke="currentColor" stroke-width="5"/>
+          <rect x="82" y="90" width="190" height="18" rx="4" fill="currentColor"/>
+          <rect x="82" y="132" width="250" height="14" rx="4" fill="#151515" opacity=".18"/>
+          <rect x="82" y="164" width="210" height="14" rx="4" fill="#151515" opacity=".18"/>
+          <rect x="82" y="206" width="148" height="44" rx="8" fill="currentColor"/>
+          <path d="M355 255c42-6 82 16 96 52 6 16-6 33-23 33h-48l-36 36v-36h-37c-16 0-27-16-22-31 8-25 28-46 70-54Z" fill="#151515"/>
+          <circle cx="344" cy="314" r="7" fill="#fff"/>
+          <circle cx="376" cy="314" r="7" fill="#fff"/>
+          <circle cx="408" cy="314" r="7" fill="#fff"/>
+        </svg>
+      </aside>
+      <p class="source">출처: 한국어 위키백과 “바이브 코딩” 문서 기반 재구성</p>
+    </section>
+
+    <section class="slide" data-accent="blue" data-kicker="01 · 정의">
+      <div class="content">
+        <p class="eyebrow">Definition</p>
+        <h2>바이브 코딩은 자연어 프롬프트로 코드를 만드는 방식입니다.</h2>
+        <p class="lead">사용자는 대형 언어 모델에 원하는 기능과 조건을 설명하고, AI가 만든 코드를 실행·수정·검토하며 문제를 해결합니다.</p>
+        <ul class="bullets">
+          <li><strong>핵심 입력</strong>프로그래밍 언어보다 자연어 요구사항과 예시가 중요해집니다.</li>
+          <li><strong>핵심 산출물</strong>코드, 오류 수정 제안, 배포용 파일, 테스트 아이디어가 빠르게 생성됩니다.</li>
+          <li><strong>핵심 책임</strong>AI가 만든 결과를 사람이 이해하고 검증해야 실제 품질이 생깁니다.</li>
+        </ul>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <rect x="62" y="74" width="396" height="74" rx="8" fill="#fff" stroke="currentColor" stroke-width="4"/>
+          <text x="88" y="121" fill="#151515" font-size="24" font-weight="800">“이런 앱을 만들어 줘”</text>
+          <path d="M260 162v54" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+          <path d="M238 196l22 22 22-22" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="80" y="244" width="160" height="92" rx="8" fill="#151515"/>
+          <rect x="280" y="244" width="160" height="92" rx="8" fill="#fff" stroke="#151515" stroke-width="4"/>
+          <text x="112" y="301" fill="#fff" font-size="23" font-weight="800">CODE</text>
+          <text x="314" y="301" fill="#151515" font-size="23" font-weight="800">TEST</text>
+        </svg>
+      </aside>
+      <p class="source">한국어 위키백과는 바이브 코딩을 LLM 프롬프트 기반 AI 프로그래밍 방식으로 설명합니다.</p>
+    </section>
+
+    <section class="slide compact" data-accent="amber" data-kicker="02 · 등장 배경">
+      <div class="content">
+        <p class="eyebrow">Timeline</p>
+        <h2>“코드를 직접 치는 일”에서 “의도를 전달하는 일”로 무게가 이동했습니다.</h2>
+        <div class="timeline">
+          <div class="timeline-item"><strong>2023</strong>자연어, 특히 영어가 새로운 프로그래밍 언어처럼 쓰일 수 있다는 관점이 확산됩니다.</div>
+          <div class="timeline-item"><strong>2025. 2.</strong>Andrej Karpathy가 “vibe coding”이라는 표현을 소개합니다.</div>
+          <div class="timeline-item"><strong>2025. 3.</strong>이 용어가 기술 업계의 유행어로 주목받고 사전의 신조어 항목에도 등장합니다.</div>
+          <div class="timeline-item"><strong>현재</strong>코드 생성뿐 아니라 배포, 협업, 유지보수까지 AI와 함께 다루는 흐름으로 확장되고 있습니다.</div>
+        </div>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <path d="M70 310h380" stroke="#151515" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="115" cy="310" r="22" fill="currentColor"/>
+          <circle cx="230" cy="310" r="22" fill="#151515"/>
+          <circle cx="345" cy="310" r="22" fill="currentColor"/>
+          <rect x="86" y="80" width="110" height="92" rx="8" fill="#fff" stroke="#151515" stroke-width="4"/>
+          <rect x="245" y="112" width="135" height="112" rx="8" fill="#151515"/>
+          <rect x="300" y="52" width="112" height="92" rx="8" fill="#fff" stroke="currentColor" stroke-width="4"/>
+          <path d="M120 142h58M120 115h40M270 150h80M270 178h52M326 92h48" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+          <path d="M122 187l22 63M286 235l-36 54M344 154l-2 90" stroke="#151515" stroke-width="4" stroke-dasharray="8 10"/>
+        </svg>
+      </aside>
+      <p class="source">위키백과 문서의 “정의”와 용어 등장 배경을 요약했습니다.</p>
+    </section>
+
+    <section class="slide compact-steps" data-accent="teal" data-kicker="03 · 작동 방식">
+      <div class="content wide">
+        <p class="eyebrow">Workflow</p>
+        <h2>바이브 코딩은 한 번에 끝나는 생성이 아니라 짧은 피드백 루프입니다.</h2>
+        <ol class="steps">
+          <li><strong>아이디어 정리</strong>누가, 무엇을, 어떤 화면에서, 어떤 제약으로 사용할지 적습니다.</li>
+          <li><strong>프롬프트 작성</strong>기능, 입력값, 예외 상황, 디자인 기준을 AI에게 설명합니다.</li>
+          <li><strong>코드 실행</strong>브라우저나 개발 환경에서 바로 열어 보고 오류를 확인합니다.</li>
+          <li><strong>수정 요청</strong>문제를 구체적으로 알려 주고 더 작은 단위로 다시 생성합니다.</li>
+          <li><strong>검증과 배포</strong>동작, 접근성, 보안, 링크, 파일 경로를 확인한 뒤 게시합니다.</li>
+        </ol>
+      </div>
+      <p class="source">프롬프트, 생성, 테스트, 수정, 배포 흐름을 발표용으로 재구성했습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="ink" data-kicker="04 · 역할 변화">
+      <div class="content">
+        <p class="eyebrow">Role Shift</p>
+        <h2>개발자는 타이피스트보다 디렉터에 가까워집니다.</h2>
+        <p class="lead">코드를 직접 쓰는 시간이 줄어드는 대신, 목표를 분명히 하고 결과를 판별하는 능력이 더 중요해집니다.</p>
+        <div class="comparison">
+          <div class="column">
+            <h3>전통적 코딩</h3>
+            <p>문법과 알고리즘을 직접 구현하고, 오류를 추적하며, 코드 구조를 손으로 설계합니다.</p>
+          </div>
+          <div class="column">
+            <h3>바이브 코딩</h3>
+            <p>요구사항을 설명하고, AI 결과를 실행해 보며, 품질 기준에 맞지 않는 부분을 다시 지시합니다.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <div class="split-visual">
+          <div class="mini-panel">
+            <code>function build() {
+  writeLogic();
+  debugError();
+  ship();
+}</code>
+          </div>
+          <div class="mini-panel">
+            <code>목표:
+- 15장 슬라이드
+- 오프라인 실행
+- 키보드 전환
+
+검증:
+- 링크 확인
+- 화면 크기 확인</code>
+          </div>
+        </div>
+      </aside>
+      <p class="source">위키백과 문서의 “프로그래머 역할 변화” 설명을 바탕으로 정리했습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="green" data-kicker="05 · 활용 가치">
+      <div class="content">
+        <p class="eyebrow">Why It Matters</p>
+        <h2>비개발자도 작은 소프트웨어를 직접 시도할 수 있습니다.</h2>
+        <ul class="grid-list">
+          <li><strong>개인화 도구</strong>나만의 업무 방식에 맞춘 계산기, 정리 도구, 메모 앱을 빠르게 만듭니다.</li>
+          <li><strong>프로토타입</strong>아이디어를 설명 가능한 화면으로 바꾸고, 피드백을 빨리 받습니다.</li>
+          <li><strong>학습 보조</strong>코드 예시를 보며 기능과 구조를 함께 익힐 수 있습니다.</li>
+          <li><strong>업무 자동화</strong>반복 입력, 표 정리, 간단한 분석을 줄이는 내부 도구를 만들 수 있습니다.</li>
+        </ul>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <rect x="82" y="82" width="154" height="130" rx="8" fill="#fff" stroke="#151515" stroke-width="4"/>
+          <rect x="286" y="82" width="154" height="130" rx="8" fill="#fff" stroke="currentColor" stroke-width="4"/>
+          <rect x="82" y="252" width="154" height="90" rx="8" fill="#151515"/>
+          <rect x="286" y="252" width="154" height="90" rx="8" fill="currentColor"/>
+          <path d="M116 123h82M116 153h58M320 123h82M320 153h48M118 300h78M322 300h78" stroke-width="9" stroke-linecap="round" stroke="#151515"/>
+          <path d="M118 300h78" stroke-width="9" stroke-linecap="round" stroke="#fff"/>
+          <path d="M322 300h78" stroke-width="9" stroke-linecap="round" stroke="#fff"/>
+          <path d="M254 145h28M268 131v28M254 296h28M268 282v28" stroke="#151515" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </aside>
+      <p class="source">New York Times 기자 Kevin Roose의 개인용 앱 실험 사례가 위키백과에 소개되어 있습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="amber" data-kicker="06 · 장점">
+      <div class="content">
+        <p class="eyebrow">Benefits</p>
+        <h2>속도, 접근성, 실험성이 가장 큰 장점입니다.</h2>
+        <ul class="bullets">
+          <li><strong>속도</strong>아이디어를 코드와 화면으로 바꾸는 시간이 줄어듭니다.</li>
+          <li><strong>접근성</strong>전문 개발자가 아니어도 작동하는 결과물을 시도할 수 있습니다.</li>
+          <li><strong>실험성</strong>여러 버전을 빠르게 비교하고 더 나은 방향을 선택할 수 있습니다.</li>
+          <li><strong>협업성</strong>기획자, 디자이너, 개발자가 같은 화면을 보며 대화하기 쉬워집니다.</li>
+        </ul>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <circle cx="168" cy="160" r="82" fill="#fff" stroke="currentColor" stroke-width="5"/>
+          <circle cx="326" cy="226" r="108" fill="#151515"/>
+          <path d="M136 160h64M168 128v64" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+          <path d="M280 226h90M325 181v90" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+          <path d="M118 295c58 38 176 60 282-22" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </aside>
+      <p class="source">위키백과는 초보자도 소프트웨어를 생산할 수 있다는 지지자들의 주장을 소개합니다.</p>
+    </section>
+
+    <section class="slide" data-accent="red" data-kicker="07 · 위험">
+      <div class="content">
+        <p class="eyebrow">Risks</p>
+        <h2>하지만 “그럴듯한 코드”와 “좋은 코드”는 다릅니다.</h2>
+        <ul class="bullets">
+          <li><strong>이해 부족</strong>생성된 코드를 모르면 오류가 숨어 있어도 발견하기 어렵습니다.</li>
+          <li><strong>허위 동작</strong>AI가 실제 데이터처럼 보이는 가짜 결과를 만들 수 있습니다.</li>
+          <li><strong>보안 문제</strong>인증, 개인정보, 외부 링크 처리에서 취약점이 생길 수 있습니다.</li>
+          <li><strong>유지보수 비용</strong>구조를 모른 채 계속 수정하면 나중에 고치기 어려운 코드가 됩니다.</li>
+        </ul>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <path d="M260 58 454 360H66L260 58Z" fill="#fff" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M260 154v96" stroke="#151515" stroke-width="15" stroke-linecap="round"/>
+          <circle cx="260" cy="300" r="11" fill="#151515"/>
+          <rect x="142" y="340" width="236" height="18" rx="6" fill="currentColor"/>
+        </svg>
+      </aside>
+      <p class="source">위키백과는 바이브 코딩이 버그, 오류, 이해 부족, 전문 환경의 위험을 불러올 수 있다고 정리합니다.</p>
+    </section>
+
+    <section class="slide" data-accent="ink" data-kicker="08 · 프로토타입과 운영">
+      <div class="content wide">
+        <p class="eyebrow">Prototype vs Production</p>
+        <h2>취미 프로젝트와 운영 서비스는 검증 기준이 달라야 합니다.</h2>
+        <div class="comparison">
+          <div class="column">
+            <h3>프로토타입에 적합</h3>
+            <p>개념 검증, 화면 초안, 개인 도구, 수업 실습처럼 실패 비용이 낮고 빠른 피드백이 중요한 경우에 효과적입니다.</p>
+          </div>
+          <div class="column">
+            <h3>운영 서비스는 신중</h3>
+            <p>사용자 데이터, 결제, 보안, 장기 유지보수가 필요한 서비스에서는 테스트와 코드 리뷰가 필수입니다.</p>
+          </div>
+        </div>
+        <p class="quote">바이브 코딩은 시작을 빠르게 만들지만, 책임까지 자동화하지는 않습니다.</p>
+      </div>
+      <p class="source">위키백과의 전문가 우려와 Ars Technica 인용 내용을 발표용으로 요약했습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="teal" data-kicker="09 · 품질 관리">
+      <div class="content">
+        <p class="eyebrow">Quality Loop</p>
+        <h2>좋은 바이브 코딩은 프롬프트보다 검증 루프가 강합니다.</h2>
+        <ol class="steps">
+          <li><strong>작게 요청하기</strong>한 번에 전체 시스템보다 한 화면, 한 기능씩 만듭니다.</li>
+          <li><strong>차이를 확인하기</strong>AI가 바꾼 파일과 코드 줄을 직접 확인합니다.</li>
+          <li><strong>테스트하기</strong>정상 입력, 예외 입력, 모바일 화면, 오프라인 실행을 확인합니다.</li>
+          <li><strong>기록하기</strong>GitHub 커밋으로 변경 이력을 남기고 되돌릴 수 있게 합니다.</li>
+        </ol>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <path d="M260 92a118 118 0 1 1-93 191" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/>
+          <path d="M172 290h-58v-58" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M260 92a118 118 0 0 1 92 44" fill="none" stroke="#151515" stroke-width="18" stroke-linecap="round"/>
+          <path d="M346 126h58v58" fill="none" stroke="#151515" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="216" y="178" width="88" height="88" rx="8" fill="#fff" stroke="#151515" stroke-width="5"/>
+          <path d="M238 222l28 28 50-72" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </aside>
+      <p class="source">수업 과제의 GitHub 업로드·오프라인 실행 요구사항과 연결했습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="blue" data-kicker="10 · 배포">
+      <div class="content">
+        <p class="eyebrow">Deployment</p>
+        <h2>코드를 웹에 올리는 일도 중요한 실습입니다.</h2>
+        <ul class="bullets">
+          <li><strong>정적 파일</strong>HTML, CSS, JavaScript 파일은 GitHub Pages로 쉽게 게시할 수 있습니다.</li>
+          <li><strong>첫 파일 이름</strong>기본 시작 파일은 반드시 <code>index.html</code>로 둡니다.</li>
+          <li><strong>오프라인 보장</strong>외부 CDN 없이 열리면 Windows와 macOS에서도 같은 방식으로 실행됩니다.</li>
+          <li><strong>URL 확인</strong>게시 후 개인 리포지터리와 팀 리포지터리의 Pages 주소를 각각 확인합니다.</li>
+        </ul>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <rect x="74" y="92" width="372" height="240" rx="8" fill="#fff" stroke="#151515" stroke-width="5"/>
+          <rect x="74" y="92" width="372" height="44" rx="8" fill="currentColor"/>
+          <path d="M112 174h120M112 214h210M112 254h160" stroke="#151515" stroke-width="10" stroke-linecap="round" opacity=".22"/>
+          <path d="M318 250l38 38 76-98" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M160 357h200" stroke="#151515" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </aside>
+      <p class="source">위키백과의 배포 설명과 과제의 GitHub Pages 요구사항을 함께 반영했습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="green" data-kicker="11 · GitHub 실습">
+      <div class="content wide">
+        <p class="eyebrow">Repository</p>
+        <h2>이번 과제의 GitHub 작업 순서</h2>
+        <ol class="steps">
+          <li><strong>개인 리포지터리 생성</strong>팀원 모두 같은 이름을 사용하고, 설명에는 프로젝트 주제를 적습니다.</li>
+          <li><strong>HTML 파일 업로드</strong><code>index.html</code>과 필요한 부속 파일을 리포지터리에 올립니다.</li>
+          <li><strong>로컬 작업</strong>내 컴퓨터로 내려받아 수정하고 다시 GitHub에 올리는 흐름을 연습합니다.</li>
+          <li><strong>팀 리포지터리 생성</strong>대표자가 <code>-team</code> 이름의 협업 리포지터리를 만들고 팀원을 Collaborator로 초대합니다.</li>
+          <li><strong>Pages 활성화</strong>개인·팀 리포지터리 각각에서 GitHub Pages URL을 확인합니다.</li>
+        </ol>
+      </div>
+      <p class="source">과제 안내 이미지의 개인 리포지터리·팀 리포지터리·Pages 항목을 반영했습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="amber" data-kicker="12 · 팀 운영">
+      <div class="content">
+        <p class="eyebrow">Team Practice</p>
+        <h2>팀 협업은 역할을 나누고 같은 기준으로 합치는 과정입니다.</h2>
+        <ul class="grid-list">
+          <li><strong>자료 담당</strong>위키백과 핵심 내용과 참고문헌을 정리합니다.</li>
+          <li><strong>디자인 담당</strong>가독성, 색상, 화면 전환, 구성 요소 배치를 확인합니다.</li>
+          <li><strong>코드 담당</strong>HTML 구조, 슬라이드 이동, 오프라인 실행을 검증합니다.</li>
+          <li><strong>검토 담당</strong>오탈자, 슬라이드 개수, GitHub Pages 링크를 점검합니다.</li>
+        </ul>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <circle cx="260" cy="98" r="48" fill="#151515"/>
+          <circle cx="152" cy="250" r="48" fill="currentColor"/>
+          <circle cx="368" cy="250" r="48" fill="#fff" stroke="#151515" stroke-width="5"/>
+          <path d="M236 136 174 210M284 136l62 74M203 250h114" stroke="#151515" stroke-width="6" stroke-linecap="round"/>
+          <rect x="202" y="326" width="116" height="42" rx="8" fill="currentColor"/>
+          <path d="M220 347h76" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </aside>
+      <p class="source">과제의 “팀 단위 작업” 조건에 맞춰 협업 절차를 제안했습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="red" data-kicker="13 · 발표 결론">
+      <div class="content">
+        <p class="eyebrow">Takeaways</p>
+        <h2>바이브 코딩의 핵심은 “빠른 생성”보다 “책임 있는 검증”입니다.</h2>
+        <ul class="bullets">
+          <li><strong>AI는 시작 속도를 높인다</strong>아이디어를 화면과 코드로 바꾸는 장벽을 낮춥니다.</li>
+          <li><strong>사람은 방향을 정한다</strong>목표, 맥락, 윤리, 품질 기준은 사용자가 제시해야 합니다.</li>
+          <li><strong>검증이 결과를 결정한다</strong>테스트와 코드 이해가 없으면 위험한 자동화가 될 수 있습니다.</li>
+        </ul>
+      </div>
+      <aside class="visual" aria-hidden="true">
+        <svg class="visual-svg" viewBox="0 0 520 420">
+          <rect x="96" y="88" width="330" height="240" rx="8" fill="#fff" stroke="#151515" stroke-width="5"/>
+          <path d="M144 162h180M144 206h228M144 250h124" stroke="#151515" stroke-width="11" stroke-linecap="round" opacity=".2"/>
+          <path d="M166 310c42-74 92-104 148-96 42 6 72 29 96 66" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/>
+          <circle cx="166" cy="310" r="16" fill="currentColor"/>
+          <circle cx="410" cy="280" r="16" fill="#151515"/>
+        </svg>
+      </aside>
+      <p class="source">발표 결론은 조사 내용과 과제 실습 흐름을 종합해 작성했습니다.</p>
+    </section>
+
+    <section class="slide" data-accent="ink" data-kicker="14 · 종료">
+      <div class="content wide">
+        <p class="eyebrow">Q&amp;A</p>
+        <h2>질문 감사합니다.</h2>
+        <p class="lead">바이브 코딩은 누구나 만들 수 있게 해 주는 도구이지만, 좋은 결과를 만들려면 사용자가 좋은 질문자이자 검증자가 되어야 합니다.</p>
+        <div class="references">
+          <p><strong>주요 출처</strong></p>
+          <p>한국어 위키백과, <a href="https://ko.wikipedia.org/wiki/%EB%B0%94%EC%9D%B4%EB%B8%8C_%EC%BD%94%EB%94%A9">“바이브 코딩”</a>, 2026년 5월 8일 마지막 편집 문서.</p>
+          <p>참고: Ars Technica, The New York Times, Business Insider, The Guardian 등 위키백과 참고문헌 목록의 기사들.</p>
+          <p>제작 방식: 생성형 AI를 활용해 자료 요약, 슬라이드 문장 정리, HTML/CSS/JavaScript 발표 화면 제작을 수행했습니다.</p>
+        </div>
+      </div>
+      <p class="source">이 페이지는 외부 라이브러리 없이 오프라인에서도 실행되는 단일 HTML 파일입니다.</p>
+    </section>
+
+    <nav class="controls" aria-label="슬라이드 조작">
+      <button class="icon-button" type="button" id="prevBtn" title="이전 슬라이드" aria-label="이전 슬라이드">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>
+      </button>
+      <div class="counter" id="counter" aria-label="현재 슬라이드">1 / 15</div>
+      <button class="icon-button" type="button" id="nextBtn" title="다음 슬라이드" aria-label="다음 슬라이드">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <button class="icon-button" type="button" id="fullBtn" title="전체 화면" aria-label="전체 화면">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+    </nav>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  </main>
+
+  <script>
+    (() => {
+      const deck = document.getElementById("deck");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const progressBar = document.getElementById("progressBar");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const fullBtn = document.getElementById("fullBtn");
+      let current = 0;
+      let touchStartX = 0;
+
+      const requested = Number.parseInt(window.location.hash.replace("#", ""), 10);
+      if (Number.isInteger(requested) && requested >= 1 && requested <= slides.length) {
+        current = requested - 1;
+      }
+
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, slideIndex) => {
+          slide.classList.toggle("active", slideIndex === current);
+          slide.setAttribute("aria-hidden", slideIndex === current ? "false" : "true");
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+        const activeAccent = slides[current].dataset.accent || "green";
+        document.documentElement.style.setProperty("--accent", getComputedStyle(slides[current]).getPropertyValue("--slide-accent").trim());
+        window.history.replaceState(null, "", `#${current + 1}`);
+        deck.dataset.currentAccent = activeAccent;
+      }
+
+      function next() {
+        show(current + 1);
+      }
+
+      function prev() {
+        show(current - 1);
+      }
+
+      prevBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        prev();
+      });
+
+      nextBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        next();
+      });
+
+      fullBtn.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        if (!document.fullscreenElement) {
+          await deck.requestFullscreen?.();
+        } else {
+          await document.exitFullscreen?.();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (["ArrowRight", "PageDown", " ", "Enter"].includes(event.key)) {
+          event.preventDefault();
+          next();
+        }
+        if (["ArrowLeft", "PageUp", "Backspace"].includes(event.key)) {
+          event.preventDefault();
+          prev();
+        }
+        if (event.key === "Home") {
+          event.preventDefault();
+          show(0);
+        }
+        if (event.key === "End") {
+          event.preventDefault();
+          show(slides.length - 1);
+        }
+        if (event.key.toLowerCase() === "f") {
+          fullBtn.click();
+        }
+      });
+
+      deck.addEventListener("click", (event) => {
+        if (event.target.closest(".controls") || event.target.closest("a")) return;
+        next();
+      });
+
+      deck.addEventListener("touchstart", (event) => {
+        touchStartX = event.touches[0].clientX;
+      }, { passive: true });
+
+      deck.addEventListener("touchend", (event) => {
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(deltaX) < 42) return;
+        if (deltaX < 0) next();
+        if (deltaX > 0) prev();
+      }, { passive: true });
+
+      window.addEventListener("hashchange", () => {
+        const requestedSlide = Number.parseInt(window.location.hash.replace("#", ""), 10);
+        if (Number.isInteger(requestedSlide) && requestedSlide >= 1 && requestedSlide <= slides.length) {
+          show(requestedSlide - 1);
+        }
+      });
+
+      show(current);
+    })();
+  </script>
+</body>
+</html>
